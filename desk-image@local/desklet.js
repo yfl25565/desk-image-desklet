@@ -43,6 +43,7 @@ class DeskImage extends Desklet.Desklet {
         this.settings.bind("browse-folder", "browseFolder", () => this._onBrowseFolder());
         this.settings.bind("images", "images", () => this._reset());
         this.settings.bind("interval", "interval", () => this._scheduleSlide());
+        this.settings.bind("jitter", "jitter", () => this._scheduleSlide());
         this.settings.bind("shuffle", "shuffle", () => this._reset());
         this.settings.bind("blur-fill", "blurFill", () => this._reset());
         this.settings.bind("max-height", "maxHeight", () => this._reset());
@@ -424,7 +425,10 @@ class DeskImage extends Desklet.Desklet {
     _scheduleSlide() {
         this._clearTimer("_slideTimer");
         if (this._files.length < 2 || this._expanded || !this._pixbuf) return;
-        this._slideTimer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, Math.max(1, this.interval), () => {
+        // 每張都重新抽一次，最短 1 秒
+        const shortest = Math.max(1, this.interval - this.jitter), longest = Math.max(1, this.interval + this.jitter);
+        const seconds = shortest + Math.random() * (longest - shortest);
+        this._slideTimer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.round(seconds * 1000), () => {
             this._slideTimer = 0;
             this._step(1);
             return GLib.SOURCE_REMOVE;

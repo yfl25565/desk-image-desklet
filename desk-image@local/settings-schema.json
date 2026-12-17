@@ -45,6 +45,16 @@
         "description": "幻燈片每張停留",
         "tooltip": "有兩張以上的圖片才會播放"
     },
+    "jitter": {
+        "type": "spinbutton",
+        "default": 0,
+        "min": 0,
+        "max": 3600,
+        "step": 0.1,
+        "units": "秒",
+        "description": "停留時間隨機加減最多",
+        "tooltip": "每張圖片都會在這個範圍內隨機多停或少停一點，最短 1 秒。0 是固定秒數"
+    },
     "shuffle": {
         "type": "switch",
         "default": false,
