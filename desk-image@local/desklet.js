@@ -502,7 +502,9 @@ class DeskImage extends Desklet.Desklet {
                 this._box = this._boxFor(pixbuf);
                 this._stack.set_size(...this._box);
                 this._offset = this._centered(pixbuf, this._box);
-                if (this._frame && this.blurFill) this._face = Image.fill(pixbuf, ...this._box, this._blurs, this._shownUri);
+                // 單張圖只有高度進位多出來的一小條要填；去背的圖保持透明
+                const hasGap = this._frame || this._box[1] > pixbuf.get_height() && !Image.isTransparent(pixbuf);
+                if (hasGap && this.blurFill) this._face = Image.fill(pixbuf, ...this._box, this._blurs, this._shownUri);
             }
             this._place(this._area, this._face);
         }

@@ -201,6 +201,15 @@ function fill(pixbuf, width, height, cache, key) {
     return result;
 }
 
+// 有沒有透明的地方
+function isTransparent(pixbuf) {
+    if (!pixbuf.get_has_alpha()) return false;
+    const w = pixbuf.get_width(), h = pixbuf.get_height(), stride = pixbuf.get_rowstride(), pixels = pixbuf.get_pixels();
+    for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) if (pixels[y * stride + x * 4 + 3] < 255) return true;
+    return false;
+}
+
 // 縮放到剛好鋪滿 width x height，多出來的裁掉
 function cover(pixbuf, width, height) {
     const w = pixbuf.get_width(), h = pixbuf.get_height(), scale = Math.max(width / w, height / h);

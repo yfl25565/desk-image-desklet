@@ -53,8 +53,8 @@
     "blur-fill": {
         "type": "switch",
         "default": true,
-        "description": "幻燈片空的部分用模糊背景填滿",
-        "tooltip": "用同一張圖放大模糊後墊在後面。關掉的話，空的部分是透明的"
+        "description": "空的部分用模糊背景填滿",
+        "tooltip": "用同一張圖放大模糊後墊在後面。關掉的話，空的部分是透明的。只有一張去背的圖片時不會填"
     },
     "width": {
         "type": "spinbutton",
