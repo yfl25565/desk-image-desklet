@@ -115,6 +115,7 @@ class DeskImage extends Desklet.Desklet {
         if (!this._pixbuf) this.onPick();       // 還沒有圖片，直接選
         else if (this._expanded) this._collapse();
         else if (this.expandable) this._expand();
+        else this._step(1);     // 沒開展開功能時，點一下換下一張（只有一張就不動）
     }
 
     _expand() {

@@ -90,7 +90,7 @@
         "type": "switch",
         "default": false,
         "description": "點一下展開",
-        "tooltip": "點一下放大，再點一下或閒置時縮回原本的寬度"
+        "tooltip": "點一下放大，再點一下或閒置時縮回原本的寬度。關閉時，有多張圖片的話點一下換下一張"
     },
     "expanded-width": {
         "type": "spinbutton",
