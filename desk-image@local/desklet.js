@@ -13,6 +13,7 @@ const RELOAD_DELAY = 300;   // 調整設定或檔案變動時，等停下來再�
 const ANIMATION = 250;      // 展開與縮回的動畫長度（毫秒）
 const GRID = 10;            // 組件高度進位到這個的倍數，方便排版
 const FADE = 600;           // 幻燈片淡入淡出的長度（毫秒）
+const CACHE_SIZE = 60;      // 最多記住幾張縮小好的圖片
 
 class DeskImage extends Desklet.Desklet {
     constructor(metadata, deskletId) {
@@ -21,6 +22,7 @@ class DeskImage extends Desklet.Desklet {
         this._face = null;      // 實際畫出來的：圖片本身，或墊了模糊背景、和外框一樣大的版本
         this._offset = [0, 0];  // 圖片在組件裡的位置
         this._blurs = new Map();    // 算過的模糊背景
+        this._pixbufs = new Map();  // 縮小好的圖片，輪播時不必每次重讀原檔
         this._cancellable = null;
         this._listCancellable = null;
         this._monitors = [];
@@ -387,6 +389,7 @@ class DeskImage extends Desklet.Desklet {
     _setFiles(files) {
         this._files = files;
         this._blurs.clear();        // 設定或檔案變了才會到這裡，舊的可能已經不對
+        this._pixbufs.clear();
         this._failures = 0;
         if (this.shuffle) this._shuffleFiles();
         // 清單變動時留在原本那張
@@ -448,7 +451,9 @@ class DeskImage extends Desklet.Desklet {
             const area = this._workArea();      // 展開時整張圖要放得進螢幕
             [width, height] = [Math.min(this.expandedWidth, area.width), area.height];
         }
-        Image.load(file, width, height, cancellable, (pixbuf, error) => {
+        const key = `${file.get_uri()} ${width}x${height}`;
+        const cached = this._pixbufs.get(key);
+        const loaded = (pixbuf, error) => {
             if (this._removed || cancellable.is_cancelled()) return;
             if (error) {
                 // 輪播時跳過壞掉的圖片，全部都壞掉才顯示錯誤
@@ -477,6 +482,17 @@ class DeskImage extends Desklet.Desklet {
             this._keepOnScreen(pixbuf.get_width(), pixbuf.get_height());
             if (old) this._animate(
                 [old.get_width() / pixbuf.get_width(), x - this.actor.x, y - this.actor.y], [1, 0, 0]);
+        };
+        if (cached) {
+            loaded(cached, null);
+            return;
+        }
+        Image.load(file, width, height, cancellable, (pixbuf, error) => {
+            if (pixbuf && !cancellable.is_cancelled()) {
+                this._pixbufs.set(key, pixbuf);
+                if (this._pixbufs.size > CACHE_SIZE) this._pixbufs.delete(this._pixbufs.keys().next().value);
+            }
+            loaded(pixbuf, error);
         });
     }
 
